@@ -367,21 +367,21 @@ export default function Home() {
         )
       : 0;
 
-  // 마진 상태 진단 배지
+  // 마진 상태 진단 배지 (한 줄에 깔끔하게 들어가는 실무형 라벨)
   const getMarginStatus = () => {
     if (totalRevenue <= 0) {
-      return { text: "금액을 입력해 주세요", cls: "bg-slate-100 text-slate-600" };
+      return { text: "금액 입력 대기", cls: "bg-slate-100 text-slate-600" };
     }
     if (netProfit < 0) {
-      return { text: "역마진 경고 (팔수록 적자)", cls: "bg-rose-100 text-rose-700" };
+      return { text: "역마진 적자", cls: "bg-rose-100 text-rose-700" };
     }
     if (marginRate < 15) {
-      return { text: "저마진 주의 (광고비 집행 주의)", cls: "bg-amber-100 text-amber-800" };
+      return { text: "저마진 주의", cls: "bg-amber-100 text-amber-800" };
     }
     if (marginRate < 25) {
-      return { text: "안정 마진 구간", cls: "bg-blue-100 text-primary" };
+      return { text: "안정 마진", cls: "bg-blue-100 text-primary" };
     }
-    return { text: "고마진 우수 구조", cls: "bg-emerald-100 text-emerald-700" };
+    return { text: "고마진 우수", cls: "bg-emerald-100 text-emerald-700" };
   };
 
   const marginStatus = getMarginStatus();
@@ -471,22 +471,6 @@ export default function Home() {
         }}
         onApplyBenchmark={handleApplyBenchmark}
       />
-
-      {/* 슬림 실무 가이드 배너 */}
-      <Link
-        href="/tips"
-        className="group flex items-center justify-between px-3.5 py-2.5 bg-white border border-slate-200/90 rounded-xl hover:border-primary transition-all shadow-2xs"
-      >
-        <div className="flex items-center gap-2 overflow-hidden">
-          <span className="shrink-0 bg-blue-50 text-primary text-[11px] font-extrabold px-2 py-0.5 rounded-md flex items-center gap-1">
-            <Sparkles className="w-3 h-3" /> 실무 가이드
-          </span>
-          <span className="text-xs sm:text-sm font-semibold text-slate-700 truncate group-hover:text-primary transition-colors">
-            팔수록 적자? 초보 셀러가 놓치는 숨은 수수료 &amp; 절세 공식
-          </span>
-        </div>
-        <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-primary shrink-0 ml-1" />
-      </Link>
 
       {productName && (
         <div className="bg-blue-50/70 border border-blue-200/80 text-slate-800 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-between">
@@ -762,13 +746,13 @@ export default function Home() {
             <div className="h-2.5 w-full bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500" />
             
             <div className="p-5 sm:p-6">
-              {/* 상단 상태 배지 */}
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-1.5">
-                  <Receipt className="w-4 h-4 text-indigo-600" />
-                  건당 예상 정산 결과
+              {/* 상단 상태 배지 (두 줄 깨짐 방지) */}
+              <div className="flex items-center justify-between gap-2 mb-4">
+                <h2 className="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-1.5 whitespace-nowrap">
+                  <Receipt className="w-4 h-4 text-indigo-600 shrink-0" />
+                  정산 결과 요약
                 </h2>
-                <span className={`text-[11px] font-extrabold px-2.5 py-1 rounded-full ${marginStatus.cls}`}>
+                <span className={`text-[11px] font-extrabold px-2.5 py-1 rounded-full whitespace-nowrap shrink-0 ${marginStatus.cls}`}>
                   {marginStatus.text}
                 </span>
               </div>
@@ -847,7 +831,7 @@ export default function Home() {
                 </div>
                 {breakEvenPrice > 0 && (
                   <div className="flex justify-between items-center pt-2 border-t border-dashed border-slate-200 text-xs text-slate-500">
-                    <span>적자 면하는 최소 판매가</span>
+                    <span>손익분기 판매가 {shippingCustomer > 0 ? "(배송비 별도)" : "(무료배송 기준)"}</span>
                     <span className="font-extrabold text-slate-900">{breakEvenPrice.toLocaleString()}원</span>
                   </div>
                 )}
@@ -862,10 +846,10 @@ export default function Home() {
                     rel="noopener noreferrer sponsored"
                     className="min-h-[44px] w-full px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-rose-600 to-red-500 hover:from-rose-700 hover:to-red-600 text-white shadow-sm flex items-center justify-center gap-1.5 transition-all"
                   >
-                    <span>
+                    <span className="truncate">
                       {productName.trim()
-                        ? `🛒 '${productName.trim()}' 쿠팡 최저가·리뷰 확인`
-                        : "📦 포장원가 반값! 로켓배송 택배부자재 특가"}
+                        ? `🛒 '${productName.trim()}' 쿠팡 시세·리뷰 보기`
+                        : "📦 로켓배송 택배박스·안전봉투 최저가"}
                     </span>
                     <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                   </a>

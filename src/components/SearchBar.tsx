@@ -11,7 +11,6 @@ import {
   ExternalLink,
   Target,
   ShieldAlert,
-  Sparkles,
   ArrowDownToLine,
 } from "lucide-react";
 import { calculateMaxAllowedCost, TaxType } from "@/lib/calculator";
@@ -246,7 +245,7 @@ export default function SearchBar({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="소싱 아이템 입력 (트렌드·최대 원가 역산)"
+            placeholder="상품명 입력 (쿠팡 시세·적정 도매원가·검색량 조회)"
             className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 bg-white shadow-2xs focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-base sm:text-sm transition-all placeholder:text-slate-400 font-medium"
           />
           <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
@@ -258,14 +257,14 @@ export default function SearchBar({
           disabled={isSearching}
           className="shrink-0 px-4 sm:px-5 bg-slate-900 text-white text-sm font-bold rounded-xl hover:bg-slate-800 active:scale-[0.99] transition-all disabled:opacity-50 flex items-center justify-center min-w-[84px] shadow-xs"
         >
-          {isSearching ? <Loader2 className="w-4 h-4 animate-spin" /> : "소싱 판독"}
+          {isSearching ? <Loader2 className="w-4 h-4 animate-spin" /> : "시세 조회"}
         </button>
       </form>
 
-      {/* 모바일 한 줄 가로 스크롤 추천 키워드 칩 (줄바꿈으로 인한 세로 공간 낭비 방지) */}
+      {/* 모바일 한 줄 가로 스크롤 추천 키워드 칩 */}
       <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 text-xs">
-        <span className="font-bold text-slate-500 flex items-center gap-1 shrink-0 mr-0.5">
-          <Sparkles className="w-3.5 h-3.5 text-primary" /> 인기 검증:
+        <span className="font-semibold text-slate-500 shrink-0 mr-0.5">
+          예시 검색:
         </span>
         {HOT_KEYWORDS.map((kw) => (
           <button

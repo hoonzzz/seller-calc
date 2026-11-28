@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 import Link from "next/link";
+import { getSiteUrl } from "@/lib/site";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -10,7 +11,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "셀러마진 - 쇼핑몰 순수익 마진 계산기",
+  metadataBase: new URL(getSiteUrl()),
+  title: "셀러마진 - 쇼핑몰 순수익 마진 계산기 & 직구 관부가세 비교",
   description: "스마트스토어, 쿠팡 등 오픈마켓 판매자를 위한 정확한 순수익 및 마진율 계산기. 복잡한 수수료와 세금을 한 번에 계산하세요.",
   keywords: "스마트스토어 마진 계산기, 쿠팡 마진 계산기, 쇼핑몰 마진, 마진율 계산기, 셀러 도구, 순수익 계산기",
   openGraph: {

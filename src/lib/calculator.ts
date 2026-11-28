@@ -40,14 +40,15 @@ export function calculateMargin(input: CalculationInput): CalculationResult {
   const marketFeeAmount = Math.round(totalRevenue * (feeRate / 100));
   const totalCost = cost + shippingReal + packing + other;
 
-  // 부가세 계산
+  // 국세청 부가가치세 계산 (판매가·매입가·택배비는 모두 VAT 10% 포함 공급대가 기준)
   let vat = 0;
   if (taxType === "general") {
-    // 일반과세: 단순 (매출-매입-수수료)*10%
-    vat = Math.max(0, Math.round((totalRevenue - totalCost - marketFeeAmount) * 0.1));
+    // 일반과세자: 매출세액(공급대가/11) - 매입세액((원가+물류비+수수료)/11)
+    vat = Math.max(0, Math.round((totalRevenue - totalCost - marketFeeAmount) / 11));
   } else if (taxType === "simplified") {
-    // 간이과세: 소매업 약 1.5% 수준 실효세율
-    vat = Math.max(0, Math.round((totalRevenue - totalCost - marketFeeAmount) * 0.015));
+    // 간이과세자(소매업 부가가치율 15%): 매출액 × 1.5% - 매입세액공제(매입대가 × 0.5%)
+    const simplifiedPayable = totalRevenue * 0.015 - (totalCost + marketFeeAmount) * 0.005;
+    vat = Math.max(0, Math.round(simplifiedPayable));
   } else {
     vat = 0;
   }
@@ -104,7 +105,8 @@ export function calculateMaxAllowedCost(params: {
   const marketFeeAmount = Math.round(totalRevenue * (feeRate / 100));
   const fixedLogisticCost = shippingReal + packing + other;
 
-  const vatFactor = taxType === "general" ? 0.1 : taxType === "simplified" ? 0.015 : 0;
+  // 일반과세 부가세 차감 비율(1/11 ≈ 9.09%), 간이과세 실효 비율 반영
+  const vatFactor = taxType === "general" ? 1 / 11 : taxType === "simplified" ? 0.012 : 0;
   const safeIncomeRate = Math.min(90, Math.max(0, incomeTaxRate));
   const keepRatio = (1 - vatFactor) * (1 - safeIncomeRate / 100);
 

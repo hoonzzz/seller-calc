@@ -77,7 +77,7 @@ export default function AboutPage() {
 
       {/* 운영 철학 및 이용자 약속 */}
       <div className="bg-gradient-to-br from-gray-50 to-gray-100 p-6 sm:p-8 rounded-2xl border border-gray-200 space-y-4">
-        <h2 className="text-lg font-bold text-gray-900">운영 원칙 및 신뢰성(E-E-A-T) 약속</h2>
+        <h2 className="text-lg font-bold text-gray-900">서비스 운영 원칙</h2>
         <ul className="list-disc pl-5 space-y-2 text-sm text-gray-700 leading-relaxed">
           <li><strong>데이터의 객관성</strong>: 각 플랫폼의 공식 판매자 센터 이용약관 및 국세청 고시 세법을 근거로 계산 공식을 정기 업데이트합니다.</li>
           <li><strong>이용자 개인정보 보호</strong>: 계산기에 입력되는 모든 상품가, 원가 정보는 서버에 저장되지 않고 이용자의 브라우저 로컬 저장소에만 남습니다.</li>
