@@ -6,6 +6,7 @@ const FALLBACK_LINK = 'https://link.coupang.com/a/gBfL9ZBm7o';
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const keyword = searchParams.get('keyword');
+  const subId = searchParams.get('subId') || 'calc_result';
 
   if (!keyword || !keyword.trim()) {
     return NextResponse.json({
@@ -15,7 +16,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const deepLink = await getCoupangDeepLink(keyword.trim());
+    const deepLink = await getCoupangDeepLink(keyword.trim(), subId);
 
     if (deepLink) {
       return NextResponse.json({

@@ -78,7 +78,7 @@ export default function TipToolkitWidget({ slug }: { slug: string }) {
     setIsLoading(true);
     try {
       const res = await fetch(
-        `/api/coupang/search?keyword=${encodeURIComponent(config.keyword)}&limit=3`
+        `/api/coupang/search?keyword=${encodeURIComponent(config.keyword)}&limit=3&subId=blog_tips`
       );
       if (res.ok) {
         const data = await res.json();

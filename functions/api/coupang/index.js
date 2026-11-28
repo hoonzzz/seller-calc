@@ -1,11 +1,13 @@
 import {
   COUPANG_FALLBACK_LINK,
   getCoupangDeepLinkEdge,
+  sanitizeSubId,
 } from '../../../cf-lib/coupang-edge.js';
 
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);
   const keyword = (url.searchParams.get('keyword') || '').trim().slice(0, 60);
+  const subId = sanitizeSubId(url.searchParams.get('subId') || 'calc_result');
 
   if (!keyword) {
     return Response.json({
@@ -14,18 +16,20 @@ export async function onRequestGet(context) {
     });
   }
 
-  // Cloudflare 글로벌 엣지 캐시 조회 (6시간 유지)
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const cacheKey = new Request(url.toString(), { method: 'GET' });
+  const cacheKey = new Request(
+    `${url.origin}/api/coupang?keyword=${encodeURIComponent(keyword.toLowerCase())}&subId=${subId}`,
+    { method: 'GET' }
+  );
   if (cache) {
     const cachedRes = await cache.match(cacheKey);
     if (cachedRes) return cachedRes;
   }
 
-  const deepLink = await getCoupangDeepLinkEdge(keyword, context.env);
+  const deepLink = await getCoupangDeepLinkEdge(keyword, context.env, subId);
   const payload = deepLink
-    ? { url: deepLink, isDeepLink: true }
-    : { url: COUPANG_FALLBACK_LINK, isDeepLink: false };
+    ? { url: deepLink, isDeepLink: true, subId }
+    : { url: COUPANG_FALLBACK_LINK, isDeepLink: false, subId };
 
   const response = Response.json(payload, {
     headers: deepLink

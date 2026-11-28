@@ -71,7 +71,7 @@ export default function SuppliesLiveExplorer() {
     setIsLoading(true);
     try {
       const res = await fetch(
-        `/api/coupang/search?keyword=${encodeURIComponent(cat.keyword)}&limit=6`
+        `/api/coupang/search?keyword=${encodeURIComponent(cat.keyword)}&limit=6&subId=supplies_hub`
       );
       if (res.ok) {
         const data = await res.json();

@@ -63,13 +63,18 @@ export function generateCoupangSignature(
 /**
  * 일반 쿠팡 URL 배열을 파트너스 수익 트래킹 단축 URL로 일괄 변환하는 함수
  */
-export async function convertToCoupangDeepLinks(targetUrls: string[]): Promise<Record<string, string>> {
+export async function convertToCoupangDeepLinks(
+  targetUrls: string[],
+  subId: string = ''
+): Promise<Record<string, string>> {
   const accessKey = process.env.COUPANG_ACCESS_KEY;
   const secretKey = process.env.COUPANG_SECRET_KEY;
 
   if (!accessKey || !secretKey || targetUrls.length === 0) {
     return {};
   }
+
+  const cleanSubId = subId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24);
 
   try {
     const method = 'POST';
@@ -82,9 +87,9 @@ export async function convertToCoupangDeepLinks(targetUrls: string[]): Promise<R
         'Content-Type': 'application/json;charset=UTF-8',
         Authorization: authorization,
       },
-      body: JSON.stringify({
-        coupangUrls: targetUrls,
-      }),
+      body: JSON.stringify(
+        cleanSubId ? { coupangUrls: targetUrls, subId: cleanSubId } : { coupangUrls: targetUrls }
+      ),
       cache: 'no-store',
     });
 
@@ -114,17 +119,22 @@ export async function convertToCoupangDeepLinks(targetUrls: string[]): Promise<R
 /**
  * 검색어 기반 쿠팡 검색 결과 페이지 파트너스 딥링크 생성 함수
  */
-export async function getCoupangDeepLink(keyword: string): Promise<string | null> {
+export async function getCoupangDeepLink(
+  keyword: string,
+  subId: string = ''
+): Promise<string | null> {
   const trimmed = keyword.trim();
   if (!trimmed) return null;
 
-  const cached = deepLinkCache.get(trimmed);
+  const cleanSubId = subId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24);
+  const cacheKey = `${trimmed}::${cleanSubId}`;
+  const cached = deepLinkCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) {
     return cached.data;
   }
 
   const targetUrl = `https://www.coupang.com/np/search?component=&q=${encodeURIComponent(trimmed)}`;
-  const converted = await convertToCoupangDeepLinks([targetUrl]);
+  const converted = await convertToCoupangDeepLinks([targetUrl], cleanSubId);
   const shortenUrl = converted[targetUrl] || null;
 
   if (shortenUrl) {
@@ -132,7 +142,7 @@ export async function getCoupangDeepLink(keyword: string): Promise<string | null
       const oldestKey = deepLinkCache.keys().next().value;
       if (oldestKey) deepLinkCache.delete(oldestKey);
     }
-    deepLinkCache.set(trimmed, {
+    deepLinkCache.set(cacheKey, {
       data: shortenUrl,
       expiresAt: Date.now() + CACHE_TTL_MS,
     });
@@ -141,26 +151,23 @@ export async function getCoupangDeepLink(keyword: string): Promise<string | null
   return shortenUrl;
 }
 
-/**
- * 쿠팡 파트너스 상품 검색 API 호출 함수 (6시간 메모리 캐싱 포함)
- * @param keyword 검색할 키워드
- * @param limit 조회할 상품 수 (1 ~ 10)
- */
 export async function searchCoupangProducts(
   keyword: string,
-  limit: number = 4
+  limit: number = 4,
+  subId: string = ''
 ): Promise<CoupangProduct[]> {
   const accessKey = process.env.COUPANG_ACCESS_KEY;
   const secretKey = process.env.COUPANG_SECRET_KEY;
 
   const normalizedKeyword = keyword.trim();
   const safeLimit = Math.min(10, Math.max(1, Math.floor(limit)));
+  const cleanSubId = subId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24);
 
   if (!normalizedKeyword || !accessKey || !secretKey) {
     return [];
   }
 
-  const cacheKey = `${normalizedKeyword.toLowerCase()}::${safeLimit}`;
+  const cacheKey = `${normalizedKeyword.toLowerCase()}::${safeLimit}::${cleanSubId}`;
   const cached = searchCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) {
     return cached.data;
@@ -169,7 +176,8 @@ export async function searchCoupangProducts(
   try {
     const method = 'GET';
     const basePath = '/v2/providers/affiliate_open_api/apis/openapi/v1/products/search';
-    const queryString = `keyword=${encodeURIComponent(normalizedKeyword)}&limit=${safeLimit}`;
+    const subIdParam = cleanSubId ? `&subId=${encodeURIComponent(cleanSubId)}` : '';
+    const queryString = `keyword=${encodeURIComponent(normalizedKeyword)}&limit=${safeLimit}${subIdParam}`;
     const requestUri = `${basePath}?${queryString}`;
 
     const { authorization } = generateCoupangSignature(method, requestUri, secretKey, accessKey);

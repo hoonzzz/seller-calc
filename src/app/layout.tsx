@@ -15,6 +15,11 @@ export const metadata: Metadata = {
   title: "셀러마진 - 쇼핑몰 순수익 마진 계산기 & 직구 관부가세 비교",
   description: "스마트스토어, 쿠팡 등 오픈마켓 판매자를 위한 정확한 순수익 및 마진율 계산기. 복잡한 수수료와 세금을 한 번에 계산하세요.",
   keywords: "스마트스토어 마진 계산기, 쿠팡 마진 계산기, 쇼핑몰 마진, 마진율 계산기, 셀러 도구, 순수익 계산기",
+  alternates: {
+    types: {
+      "application/rss+xml": "/rss.xml",
+    },
+  },
   openGraph: {
     title: "셀러마진 - 쇼핑몰 순수익 마진 계산기",
     description: "스마트스토어, 쿠팡 등 오픈마켓 판매자를 위한 정확한 순수익 및 마진율 계산기",
@@ -22,7 +27,15 @@ export const metadata: Metadata = {
     locale: "ko_KR",
   },
   verification: {
-    google: "YIgzzgdbDVTgVugxff41w4EWm3rwrIZYLEVRMomxGaY",
+    // 구글 서치 콘솔 소유권 확인 (기존 vercel 도메인용 + 신규 pages.dev 도메인용)
+    google: [
+      "YIgzzgdbDVTgVugxff41w4EWm3rwrIZYLEVRMomxGaY",
+      "m6WQ68NBUi1ATQXsNlLrjv1jjShz_6sTqFuS2ueVjd4",
+    ],
+    // 네이버 서치어드바이저 소유확인
+    other: {
+      "naver-site-verification": "08249c2f709e65bf15fb933e52373d080ee87c5c",
+    },
   },
   other: {
     "google-adsense-account": "ca-pub-1497636547853445",
@@ -50,6 +63,7 @@ export default function RootLayout({
               <nav className="text-xs sm:text-sm text-slate-600 flex items-center gap-1 sm:gap-2 font-semibold overflow-x-auto no-scrollbar">
                 <Link href="/" className="px-2 sm:px-2.5 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition-colors whitespace-nowrap">마진계산</Link>
                 <Link href="/customs" className="px-2 sm:px-2.5 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition-colors whitespace-nowrap font-bold">직구·관세비교</Link>
+                <Link href="/unit-price" className="px-2 sm:px-2.5 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition-colors whitespace-nowrap">단위가격</Link>
                 <Link href="/supplies" className="px-2 sm:px-2.5 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition-colors whitespace-nowrap">부자재·규격</Link>
                 <Link href="/tips" className="px-2 sm:px-2.5 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition-colors whitespace-nowrap">셀러꿀팁</Link>
                 <Link href="/about" className="hidden sm:inline-block px-2.5 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition-colors whitespace-nowrap">소개</Link>

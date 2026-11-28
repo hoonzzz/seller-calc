@@ -9,6 +9,7 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const rawKeyword = searchParams.get('keyword') || '';
   const rawLimit = Number(searchParams.get('limit') || '4');
+  const subId = (searchParams.get('subId') || 'seller_calc').slice(0, 24);
 
   // 보안 및 API 보호: 검색어 길이 제한 및 공백 정리
   const keyword = rawKeyword.trim().slice(0, 60);
@@ -23,8 +24,8 @@ export async function GET(request: NextRequest) {
 
   try {
     const [products, deepSearchUrl] = await Promise.all([
-      searchCoupangProducts(keyword, limit),
-      getCoupangDeepLink(keyword),
+      searchCoupangProducts(keyword, limit, subId),
+      getCoupangDeepLink(keyword, subId),
     ]);
 
     const searchUrl = deepSearchUrl || COUPANG_FALLBACK_LINK;

@@ -214,6 +214,37 @@ function SmartMoneyInput({
   );
 }
 
+const FAQ_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "마진율과 투자수익률(ROI)은 무엇이 다른가요?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "마진율은 총 매출액 대비 순수익의 비율이며, ROI는 내가 투자한 총비용(매입 원가+택배비 등) 대비 얻은 순수익의 비율입니다. 자본금이 적은 초보 셀러일수록 ROI가 높은 상품을 소싱하는 것이 유리합니다.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "쿠팡 수수료는 왜 카테고리마다 다른가요?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "쿠팡은 전자제품, 패션, 식품 등 카테고리별로 최저 5%에서 최고 11% 안팎의 판매 수수료를 적용합니다. 본 계산기는 평균 10.8%를 기본값으로 제공하며 미세 조정 버튼으로 정확한 수수료율을 입력할 수 있습니다.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "간이과세자인데 부가세를 빼고 계산해야 하나요?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "간이과세자는 일반과세자보다 부가세 부담(약 1.5% 수준)이 적지만, 매출이 성장하면 일반과세자로 전환되므로 처음부터 일반과세 기준으로도 마진이 남는지 함께 검증하는 것이 안전합니다.",
+      },
+    },
+  ],
+};
+
 export default function Home() {
   const [mounted, setMounted] = useState(false);
   const [market, setMarket] = useState<Market>("smartstore");
@@ -293,7 +324,7 @@ export default function Home() {
     const targetKw = productName.trim() || "택배박스 안전봉투 대량";
     let cancelled = false;
 
-    fetch(`/api/coupang?keyword=${encodeURIComponent(targetKw)}`)
+    fetch(`/api/coupang?keyword=${encodeURIComponent(targetKw)}&subId=calc_result`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!cancelled) {
@@ -457,6 +488,11 @@ export default function Home() {
 
   return (
     <div className="space-y-5">
+      {/* 검색결과 리치 스니펫용 FAQ 구조화 데이터 (화면에 노출되는 FAQ와 동일한 내용) */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }}
+      />
       {/* 상단 소싱 판독 & 트렌드 검색바 */}
       <SearchBar
         initialKeyword={sharedKeyword}

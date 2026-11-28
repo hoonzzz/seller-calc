@@ -94,7 +94,7 @@ export default function SearchBar({
         // 네이버 30일 검색 트렌드와 쿠팡 실시간 상위 상품 API를 병렬 호출
         const [trendRes, coupangRes] = await Promise.all([
           fetch(`/api/search?q=${encodeURIComponent(trimmed)}`),
-          fetch(`/api/coupang/search?keyword=${encodeURIComponent(trimmed)}&limit=4`),
+          fetch(`/api/coupang/search?keyword=${encodeURIComponent(trimmed)}&limit=4&subId=search_bench`),
         ]);
 
         if (trendRes.ok) {

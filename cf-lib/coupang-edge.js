@@ -1,14 +1,16 @@
 /**
  * Cloudflare Pages Edge Functions 전용 쿠팡 파트너스 오픈 API 유틸리티
- * Node.js 전용 모듈(crypto) 없이 웹 표준 Web Crypto API(crypto.subtle)만 사용하여
- * 별도의 호환성 플래그 없이도 Cloudflare 엣지에서 즉시 동작합니다.
+ * - Web Crypto API(crypto.subtle) 기반 HMAC-SHA256 서명
+ * - 위치별 수익 추적을 위한 subId(채널 ID) 파라미터 지원
  */
 
 export const COUPANG_FALLBACK_LINK = 'https://link.coupang.com/a/gBfL9ZBm7o';
 
-/**
- * Web Crypto API 기반 HMAC-SHA256 서명 생성 (물음표 제외 규격 준수)
- */
+export function sanitizeSubId(rawSubId) {
+  if (!rawSubId || typeof rawSubId !== 'string') return '';
+  return rawSubId.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24);
+}
+
 export async function generateCoupangSignatureEdge(method, urlWithQuery, secretKey, accessKey) {
   const now = new Date();
   const year = String(now.getUTCFullYear()).slice(-2);
@@ -41,10 +43,7 @@ export async function generateCoupangSignatureEdge(method, urlWithQuery, secretK
   return { authorization, datetime };
 }
 
-/**
- * 일반 쿠팡 URL 배열을 파트너스 단축 URL로 일괄 변환
- */
-export async function convertToCoupangDeepLinksEdge(targetUrls, env) {
+export async function convertToCoupangDeepLinksEdge(targetUrls, env, subId = '') {
   const accessKey = env?.COUPANG_ACCESS_KEY;
   const secretKey = env?.COUPANG_SECRET_KEY;
 
@@ -52,10 +51,16 @@ export async function convertToCoupangDeepLinksEdge(targetUrls, env) {
     return {};
   }
 
+  const cleanSubId = sanitizeSubId(subId);
+
   try {
     const method = 'POST';
     const path = '/v2/providers/affiliate_open_api/apis/openapi/v1/deeplink';
     const { authorization } = await generateCoupangSignatureEdge(method, path, secretKey, accessKey);
+
+    const bodyPayload = cleanSubId
+      ? { coupangUrls: targetUrls, subId: cleanSubId }
+      : { coupangUrls: targetUrls };
 
     const response = await fetch(`https://api-gateway.coupang.com${path}`, {
       method,
@@ -63,7 +68,7 @@ export async function convertToCoupangDeepLinksEdge(targetUrls, env) {
         'Content-Type': 'application/json;charset=UTF-8',
         Authorization: authorization,
       },
-      body: JSON.stringify({ coupangUrls: targetUrls }),
+      body: JSON.stringify(bodyPayload),
     });
 
     if (!response.ok) {
@@ -86,27 +91,22 @@ export async function convertToCoupangDeepLinksEdge(targetUrls, env) {
   }
 }
 
-/**
- * 검색어 기반 쿠팡 검색 결과 파트너스 딥링크 생성
- */
-export async function getCoupangDeepLinkEdge(keyword, env) {
+export async function getCoupangDeepLinkEdge(keyword, env, subId = '') {
   const trimmed = (keyword || '').trim();
   if (!trimmed) return null;
 
   const targetUrl = `https://www.coupang.com/np/search?component=&q=${encodeURIComponent(trimmed)}`;
-  const converted = await convertToCoupangDeepLinksEdge([targetUrl], env);
+  const converted = await convertToCoupangDeepLinksEdge([targetUrl], env, subId);
   return converted[targetUrl] || null;
 }
 
-/**
- * 쿠팡 상품 검색 오픈 API 호출 (엣지 환경용)
- */
-export async function searchCoupangProductsEdge(keyword, limit, env) {
+export async function searchCoupangProductsEdge(keyword, limit, env, subId = '') {
   const accessKey = env?.COUPANG_ACCESS_KEY;
   const secretKey = env?.COUPANG_SECRET_KEY;
 
   const normalizedKeyword = (keyword || '').trim();
   const safeLimit = Math.min(10, Math.max(1, Math.floor(limit || 4)));
+  const cleanSubId = sanitizeSubId(subId);
 
   if (!normalizedKeyword || !accessKey || !secretKey) {
     return [];
@@ -115,7 +115,8 @@ export async function searchCoupangProductsEdge(keyword, limit, env) {
   try {
     const method = 'GET';
     const basePath = '/v2/providers/affiliate_open_api/apis/openapi/v1/products/search';
-    const queryString = `keyword=${encodeURIComponent(normalizedKeyword)}&limit=${safeLimit}`;
+    const subIdParam = cleanSubId ? `&subId=${encodeURIComponent(cleanSubId)}` : '';
+    const queryString = `keyword=${encodeURIComponent(normalizedKeyword)}&limit=${safeLimit}${subIdParam}`;
     const requestUri = `${basePath}?${queryString}`;
 
     const { authorization } = await generateCoupangSignatureEdge(
@@ -162,7 +163,7 @@ export async function searchCoupangProductsEdge(keyword, limit, env) {
       .filter((u) => u.startsWith('https://www.coupang.com'));
 
     if (rawUrlsToConvert.length > 0) {
-      const convertedMap = await convertToCoupangDeepLinksEdge(rawUrlsToConvert, env);
+      const convertedMap = await convertToCoupangDeepLinksEdge(rawUrlsToConvert, env, cleanSubId);
       for (const product of products) {
         if (convertedMap[product.productUrl]) {
           product.productUrl = convertedMap[product.productUrl];

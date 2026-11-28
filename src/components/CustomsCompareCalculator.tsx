@@ -95,7 +95,7 @@ export default function CustomsCompareCalculator() {
     setIsLoading(true);
     try {
       const res = await fetch(
-        `/api/coupang/search?keyword=${encodeURIComponent(trimmed)}&limit=4`
+        `/api/coupang/search?keyword=${encodeURIComponent(trimmed)}&limit=4&subId=customs_buy`
       );
       if (res.ok) {
         const data = await res.json();

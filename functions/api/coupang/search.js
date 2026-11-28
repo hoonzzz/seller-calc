@@ -2,12 +2,14 @@ import {
   COUPANG_FALLBACK_LINK,
   getCoupangDeepLinkEdge,
   searchCoupangProductsEdge,
+  sanitizeSubId,
 } from '../../../cf-lib/coupang-edge.js';
 
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);
   const rawKeyword = url.searchParams.get('keyword') || '';
   const rawLimit = Number(url.searchParams.get('limit') || '4');
+  const subId = sanitizeSubId(url.searchParams.get('subId') || 'seller_calc');
 
   const keyword = rawKeyword.trim().slice(0, 60);
   const limit = Number.isFinite(rawLimit) ? Math.min(8, Math.max(1, Math.floor(rawLimit))) : 4;
@@ -19,11 +21,10 @@ export async function onRequestGet(context) {
     );
   }
 
-  // Cloudflare 글로벌 엣지 캐시 조회 (동일 키워드 요청 시 쿠팡 API 한도 소모 0건)
   const cache = typeof caches !== 'undefined' ? caches.default : null;
   const normalizedCacheUrl = `${url.origin}/api/coupang/search?keyword=${encodeURIComponent(
     keyword.toLowerCase()
-  )}&limit=${limit}`;
+  )}&limit=${limit}&subId=${subId}`;
   const cacheKey = new Request(normalizedCacheUrl, { method: 'GET' });
 
   if (cache) {
@@ -33,8 +34,8 @@ export async function onRequestGet(context) {
 
   try {
     const [products, deepSearchUrl] = await Promise.all([
-      searchCoupangProductsEdge(keyword, limit, context.env),
-      getCoupangDeepLinkEdge(keyword, context.env),
+      searchCoupangProductsEdge(keyword, limit, context.env, subId),
+      getCoupangDeepLinkEdge(keyword, context.env, subId),
     ]);
 
     const searchUrl = deepSearchUrl || COUPANG_FALLBACK_LINK;
@@ -66,6 +67,7 @@ export async function onRequestGet(context) {
     const response = Response.json(
       {
         keyword,
+        subId,
         products,
         summary,
         searchUrl,
@@ -82,6 +84,7 @@ export async function onRequestGet(context) {
     console.error('[엣지 /api/coupang/search 오류]:', err);
     return Response.json({
       keyword,
+      subId,
       products: [],
       summary: null,
       searchUrl: COUPANG_FALLBACK_LINK,

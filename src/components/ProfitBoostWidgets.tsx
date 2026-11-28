@@ -86,7 +86,7 @@ export default function ProfitBoostWidgets({
     setIsLoadingSupply(true);
     try {
       const res = await fetch(
-        `/api/coupang/search?keyword=${encodeURIComponent(preset.keyword)}&limit=3`
+        `/api/coupang/search?keyword=${encodeURIComponent(preset.keyword)}&limit=3&subId=packing_sim`
       );
       if (res.ok) {
         const data = await res.json();
@@ -119,7 +119,7 @@ export default function ProfitBoostWidgets({
     setIsLoadingEquip(true);
     try {
       const res = await fetch(
-        `/api/coupang/search?keyword=${encodeURIComponent(preset.keyword)}&limit=3`
+        `/api/coupang/search?keyword=${encodeURIComponent(preset.keyword)}&limit=3&subId=tax_equip`
       );
       if (res.ok) {
         const data = await res.json();
