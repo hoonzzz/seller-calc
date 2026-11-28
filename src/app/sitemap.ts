@@ -1,9 +1,9 @@
 import { MetadataRoute } from 'next';
 import { getSortedPostsData } from '@/lib/posts';
-
-const BASE_URL = 'https://seller-calc-sable.vercel.app';
+import { getSiteUrl } from '@/lib/site';
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const BASE_URL = getSiteUrl();
   const posts = getSortedPostsData();
 
   // 고정 정적 페이지들
@@ -13,6 +13,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date(),
       changeFrequency: 'daily',
       priority: 1.0,
+    },
+    {
+      url: `${BASE_URL}/customs`,
+      lastModified: new Date(),
+      changeFrequency: 'daily',
+      priority: 0.95,
     },
     {
       url: `${BASE_URL}/supplies`,

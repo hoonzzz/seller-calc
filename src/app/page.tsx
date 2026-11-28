@@ -18,6 +18,7 @@ import {
   ArrowDownRight,
   Receipt,
   ShieldCheck,
+  ExternalLink,
 } from "lucide-react";
 import SearchBar from "@/components/SearchBar";
 import ProfitBoostWidgets from "@/components/ProfitBoostWidgets";
@@ -231,6 +232,7 @@ export default function Home() {
   const [incomeTaxRate, setIncomeTaxRate] = useState<number>(0);
   const [sharedKeyword, setSharedKeyword] = useState<string>("");
   const [copiedShare, setCopiedShare] = useState<boolean>(false);
+  const [quickCoupangUrl, setQuickCoupangUrl] = useState<string>("");
 
   // 로컬스토리지 및 공유 URL 파라미터에서 초기값 복원
   useEffect(() => {
@@ -284,6 +286,30 @@ export default function Home() {
 
     setMounted(true);
   }, []);
+
+  // 클라이언트 마운트 후 정산 결과창 내 고전환 쿠팡 액션 링크 자동 세팅
+  useEffect(() => {
+    if (!mounted) return;
+    const targetKw = productName.trim() || "택배박스 안전봉투 대량";
+    let cancelled = false;
+
+    fetch(`/api/coupang?keyword=${encodeURIComponent(targetKw)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled) {
+          setQuickCoupangUrl(data?.url || "https://link.coupang.com/a/gBfL9ZBm7o");
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setQuickCoupangUrl("https://link.coupang.com/a/gBfL9ZBm7o");
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [mounted, productName]);
 
   useEffect(() => {
     if (mounted) {
@@ -827,6 +853,28 @@ export default function Home() {
                 )}
               </div>
 
+              {/* 정산 결과창 직결 쿠팡 최저가·부자재 특가 액션 버튼 */}
+              {mounted && quickCoupangUrl && (
+                <div className="mb-2.5 space-y-1">
+                  <a
+                    href={quickCoupangUrl}
+                    target="_blank"
+                    rel="noopener noreferrer sponsored"
+                    className="min-h-[44px] w-full px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-rose-600 to-red-500 hover:from-rose-700 hover:to-red-600 text-white shadow-sm flex items-center justify-center gap-1.5 transition-all"
+                  >
+                    <span>
+                      {productName.trim()
+                        ? `🛒 '${productName.trim()}' 쿠팡 최저가·리뷰 확인`
+                        : "📦 포장원가 반값! 로켓배송 택배부자재 특가"}
+                    </span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                  </a>
+                  <p className="text-[10px] text-slate-400 text-center">
+                    쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다.
+                  </p>
+                </div>
+              )}
+
               {/* 공유 링크 복사 버튼 */}
               <button
                 type="button"
@@ -1160,19 +1208,29 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            {mounted && quickCoupangUrl && (
+              <a
+                href={quickCoupangUrl}
+                target="_blank"
+                rel="noopener noreferrer sponsored"
+                className="min-h-[38px] px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold flex items-center gap-1 transition-colors"
+              >
+                특가 <ExternalLink className="w-3 h-3" />
+              </a>
+            )}
             <button
               type="button"
               onClick={() =>
                 document.getElementById("result-card")?.scrollIntoView({ behavior: "smooth" })
               }
-              className="min-h-[38px] px-3 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1 transition-colors"
+              className="min-h-[38px] px-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1 transition-colors"
             >
               상세 <ArrowDown className="w-3.5 h-3.5" />
             </button>
             <button
               type="button"
               onClick={handleCopyShareLink}
-              className="min-h-[38px] px-3.5 rounded-xl bg-primary hover:bg-primary/90 text-white text-xs font-extrabold flex items-center gap-1 transition-colors"
+              className="min-h-[38px] px-3 rounded-xl bg-primary hover:bg-primary/90 text-white text-xs font-extrabold flex items-center gap-1 transition-colors"
             >
               {copiedShare ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
               {copiedShare ? "복사됨" : "공유"}

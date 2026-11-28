@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Wrench, ExternalLink, Loader2 } from "lucide-react";
 
 interface ToolkitConfig {
@@ -69,19 +69,12 @@ interface ProductItem {
 
 export default function TipToolkitWidget({ slug }: { slug: string }) {
   const config = SLUG_TOOLKIT_MAP[slug] || DEFAULT_TOOLKIT;
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [searchUrl, setSearchUrl] = useState("https://link.coupang.com/a/gBfL9ZBm7o");
 
-  const handleLoadProducts = async () => {
-    if (isOpen) {
-      setIsOpen(false);
-      return;
-    }
-    setIsOpen(true);
-    if (products.length > 0) return;
-
+  const fetchProducts = async () => {
     setIsLoading(true);
     try {
       const res = await fetch(
@@ -96,6 +89,23 @@ export default function TipToolkitWidget({ slug }: { slug: string }) {
       console.error("가이드 맞춤 장비 조회 실패:", error);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  // 블로그 유입 방문자에게 칼럼 하단 실무 장비 카드를 기본 자동 노출
+  useEffect(() => {
+    fetchProducts();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slug]);
+
+  const handleLoadProducts = async () => {
+    if (isOpen) {
+      setIsOpen(false);
+      return;
+    }
+    setIsOpen(true);
+    if (products.length === 0) {
+      await fetchProducts();
     }
   };
 

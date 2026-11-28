@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { PackageSearch, ExternalLink, Loader2 } from "lucide-react";
 
 interface SupplyCategory {
@@ -84,6 +84,12 @@ export default function SuppliesLiveExplorer() {
       setIsLoading(false);
     }
   };
+
+  // 페이지 진입 즉시 첫 번째 카테고리(소형 택배박스) 자동 로드
+  useEffect(() => {
+    handleSelect(CATEGORIES[0]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <section className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs space-y-4">

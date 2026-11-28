@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   PackageCheck,
   ShieldCheck,
@@ -132,6 +132,20 @@ export default function ProfitBoostWidgets({
       setIsLoadingEquip(false);
     }
   };
+
+  // 페이지 진입 즉시 기본 부자재(택배박스 묶음) 실물 카드 자동 노출 (클릭률 극대화)
+  useEffect(() => {
+    loadSupplyCategory(SUPPLY_PRESETS[0]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // 절세 탭 전환 시 기본 고단가 장비(노트북·모니터) 실물 카드 자동 노출
+  useEffect(() => {
+    if (activeTab === "tax" && !activeEquipId) {
+      loadEquipCategory(HIGH_TICKET_PRESETS[0]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab]);
 
   const basePackingForCompare = isBulkSimOn ? previousPackingRef.current : packing;
   const perOrderDiff = Math.max(0, basePackingForCompare - BULK_BENCHMARK_PACKING_COST);

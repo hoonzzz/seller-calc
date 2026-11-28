@@ -1,10 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
 import "./globals.css";
 
 import Link from "next/link";
-
-const inter = Inter({ subsets: ["latin"] });
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -40,7 +37,7 @@ export default function RootLayout({
       <head>
         <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1497636547853445" crossOrigin="anonymous"></script>
       </head>
-      <body className={inter.className}>
+      <body className="font-sans antialiased">
         <div className="min-h-screen bg-background flex flex-col">
           <header className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
             <div className="max-w-4xl mx-auto px-3.5 sm:px-6 h-14 flex items-center justify-between gap-2">
@@ -49,10 +46,11 @@ export default function RootLayout({
                 <span className="tracking-tight">셀러마진</span>
               </Link>
               <nav className="text-xs sm:text-sm text-slate-600 flex items-center gap-1 sm:gap-2 font-semibold overflow-x-auto no-scrollbar">
-                <Link href="/" className="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition-colors whitespace-nowrap">계산기</Link>
-                <Link href="/supplies" className="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition-colors whitespace-nowrap">부자재·규격</Link>
-                <Link href="/tips" className="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition-colors whitespace-nowrap">셀러꿀팁</Link>
-                <Link href="/about" className="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition-colors whitespace-nowrap">소개</Link>
+                <Link href="/" className="px-2 sm:px-2.5 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition-colors whitespace-nowrap">마진계산</Link>
+                <Link href="/customs" className="px-2 sm:px-2.5 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition-colors whitespace-nowrap font-bold">직구·관세비교</Link>
+                <Link href="/supplies" className="px-2 sm:px-2.5 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition-colors whitespace-nowrap">부자재·규격</Link>
+                <Link href="/tips" className="px-2 sm:px-2.5 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition-colors whitespace-nowrap">셀러꿀팁</Link>
+                <Link href="/about" className="hidden sm:inline-block px-2.5 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition-colors whitespace-nowrap">소개</Link>
               </nav>
             </div>
           </header>
