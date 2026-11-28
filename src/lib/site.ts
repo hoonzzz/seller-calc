@@ -17,5 +17,5 @@ export function getSiteUrl(): string {
     return cfUrl;
   }
 
-  return 'https://seller-calc.pages.dev';
+  return 'https://seller-calc-dkh.pages.dev';
 }
