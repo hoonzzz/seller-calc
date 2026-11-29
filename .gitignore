@@ -1,21 +1,37 @@
-/.env
-/.env*.local
+# 환경변수 및 비밀 키 파일 (절대 커밋 금지 - .env.example만 예외 허용)
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+/.env
+/.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+*.p12
+*credentials*.json
+*secret*.json
+
+# Next.js / Cloudflare 빌드 산출물 및 캐시
 .next/
 out/
 build/
 dist/
-/vendor/
+.wrangler/
+*.tsbuildinfo
+next-env.d.ts
+
+# 의존성 패키지 및 테스트 리포트
 /node_modules/
-/.phpunit.cache/
-/.phpunit.result.cache
+/vendor/
 /playwright-report/
 /test-results/
 /coverage/
+
+# 레거시 미사용 디렉터리 및 OS/에디터 파일
+/apps/
+/.phpunit.cache/
+/.phpunit.result.cache
 /storage/logs/*
 /storage/cache/*
 /storage/sessions/*
