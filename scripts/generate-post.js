@@ -5,31 +5,9 @@ const { GoogleGenAI } = require('@google/genai');
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 async function resolveCandidateModels() {
-  const candidates = ['gemini-3.8-flash'];
-  try {
-    const pager = await ai.models.list();
-    for await (const m of pager) {
-      const name = String(m.name || '').replace(/^models\//, '');
-      const actions = m.supportedActions || [];
-      if (
-        name &&
-        !candidates.includes(name) &&
-        actions.includes('generateContent') &&
-        name.includes('flash') &&
-        !name.includes('tts') &&
-        !name.includes('image') &&
-        !name.includes('audio') &&
-        !name.includes('2.0') &&
-        !name.includes('1.5')
-      ) {
-        candidates.push(name);
-      }
-    }
-  } catch (err) {
-    console.warn('모델 목록 자동 조회 생략 (기본 후보군 사용):', err.message);
-    candidates.push('gemini-3.8-flash-lite', 'gemini-3.5-flash-lite');
-  }
-  return candidates;
+  // 1순위: 대기열 혼잡 없이 10초 내외로 고품질 칼럼을 생성하는 gemini-flash-lite-latest 고정
+  // 2순위 백업: 혹시 lite 서버 점검 시에만 gemini-3.8-flash 사용
+  return ['gemini-flash-lite-latest', 'gemini-3.8-flash'];
 }
 
 /**
@@ -99,7 +77,7 @@ ${existingTitles.map((t) => `- ${t}`).join('\n')}
 5. 구체적 원화(원) 계산 시뮬레이션: 실제 가격 예시를 들어 몇 원 차이가 나는지 정확히 계산해 보여주세요.
 6. 분량 및 구성: 약 2,500~3,200자 분량, H2(##) 소제목 5개(마지막 5번째 H2는 반드시 "## 자주 묻는 질문 (FAQ)"으로 작성하고 실제 검색어 형태의 Q&A 3문답 수록).
 7. 쿠팡 수익 직결 프론트매터 필수 작성:
-   - coupangKeyword: 이 글을 읽은 독자가 쿠팡에서 바로 사고 싶어질 구체적인 실제 상품 검색어 (2~4단어, 예: "포터블 모니터 16인치", "오쏘몰 이뮨 멀티비타민", "엑스트라버진 올리브오일 1L", "감열 바코드 프린터")
+   - coupangKeyword: 쿠팡 검색창에 쳤을 때 정확히 매칭되는 '단일 품목명 2~3단어'만 작성 ('및', '와', '세트' 등으로 두 가지 물건을 절대 섞지 말 것! 좋은 예: "포터블 모니터 16인치", "오쏘몰 이뮨", "액체 세탁세제 대용량", "택배 디지털 전자저울")
    - productTitle: 독자가 클릭하고 싶어지는 자연스러운 상품 비교 박스 제목 (큰따옴표 안에 특수문자 없이 작성)
    - productReason: 왜 지금 로켓배송 실판매가와 리뷰를 확인해보면 좋은지 1~2문장 설득 요약
    - targetTool: "${selectedTrack.targetTool}" 그대로 기입
