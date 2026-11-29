@@ -65,7 +65,7 @@ excerpt: "독자가 글의 핵심 가치를 바로 알 수 있는 순수 텍스�
     for (let i = 0; i < retries; i++) {
       try {
         const response = await ai.models.generateContent({
-          model: 'gemini-2.5-flash',
+          model: 'gemini-3.8-flash',
           contents: prompt,
         });
 
