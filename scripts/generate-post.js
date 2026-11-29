@@ -6,102 +6,118 @@ const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 async function generatePost() {
   if (!process.env.GEMINI_API_KEY) {
-    console.error("GEMINI_API_KEY is not set.");
+    console.error('GEMINI_API_KEY 환경변수가 설정되지 않았습니다.');
     process.exit(1);
   }
 
-  // 애드센스 심사 통과를 위해 1회 실행당 1개의 정예 글만 정성껏 생성
+  const tipsDir = path.join(__dirname, '../src/content/tips');
+  const existingFiles = fs.existsSync(tipsDir)
+    ? fs.readdirSync(tipsDir).filter((f) => f.endsWith('.md'))
+    : [];
+
+  // 기존 글 제목을 읽어와 중복 주제 생성 방지
+  const existingTitles = existingFiles
+    .map((file) => {
+      const content = fs.readFileSync(path.join(tipsDir, file), 'utf8');
+      const match = content.match(/title:\s*["']?([^"'\n]+)["']?/i);
+      return match ? match[1].trim() : file;
+    })
+    .slice(0, 30);
+
+  const today = new Date().toISOString().split('T')[0];
+
   const POSTS_PER_RUN = 1;
   let successCount = 0;
 
   for (let p = 0; p < POSTS_PER_RUN; p++) {
     console.log(`\nGenerating post ${p + 1} of ${POSTS_PER_RUN}...`);
-    
-    const prompt = `당신은 네이버 스마트스토어, 쿠팡 등에서 활동하는 한국의 온라인 쇼핑몰 초보 셀러들을 위한 전문 SEO 블로거입니다.
-다음 조건에 맞춰 블로그 글을 하나 작성해주세요. 
+
+    const prompt = `당신은 한국의 이커머스(네이버 스마트스토어, 쿠팡, 해외구매대행, 오픈마켓) 셀러들을 위한 실무 전문 에디터입니다.
+아래 조건에 맞춰 기존 글과 겹치지 않는 완전히 새로운 실무 가이드 칼럼 1편을 작성해 주세요.
+
+[기존 작성된 글 목록 - 이 주제들과 절대 겹치지 마세요]
+${existingTitles.map((t) => `- ${t}`).join('\n')}
 
 [조건]
-1. 주제: '초보 셀러의 마진 계산', '키워드 소싱 전략', '세금 절세 노하우', '쇼핑몰 마케팅 기법', '해외 대량 등록', '수수료 완벽 분석', '반품/교환 정책 운영', '배송비 절감 방법' 중 무작위로 하나 선택 (매번 완전히 다른 각도와 세부 주제로 작성)
-2. 길이: 반드시 최소 2,500자 이상의 장문으로 작성할 것 (구글 SEO 최적화를 위한 필수 요건)
-3. 구조: 아래 포맷을 반드시 따를 것
-   - H2(##) 소제목 5개 이상 필수
-   - 각 소제목 아래 최소 3~5문단의 본문 작성
-   - 실전 예시, 수치, 구체적인 팁 반드시 포함
-   - 글 말미에 "핵심 정리" 또는 "마무리" 섹션 추가
-4. 포맷: 반드시 아래와 같은 Markdown 형식이어야 함 (맨 위에 Frontmatter 필수 포함)
-5. excerpt(요약문)에는 절대 ** 등 마크다운 특수문자를 쓰지 말고 순수 텍스트만 쓸 것
-6. 띄어쓰기와 맞춤법을 정확히 할 것
+1. 주제 예시: '쿠팡 아이템위너 방어 전략', '스마트스토어 리뷰 이벤트 및 Npay 포인트 활용법', '계절성 시즌 상품 재고 소진 전략', '원산지 표기법 및 KC인증 필수 품목 체크리스트', '도매꾹·오너클랜 위탁상품 상세페이지 가공법', '스토어 페널티·지식재산권 침해 예방 가이드' 등 실무에 바로 쓸 수 있는 구체적 주제 1개 선정
+2. 분량: 최소 2,500자 이상의 깊이 있는 장문으로 작성
+3. 구조:
+   - H2(##) 소제목 5개 이상 포함
+   - 각 소제목 아래 구체적인 실무 사례, 수치, 계산 예시를 포함한 3~5문단 작성
+   - 마지막에 '핵심 요약 체크리스트' 섹션 포함
+4. 포맷: 반드시 아래 Markdown Frontmatter 형식으로 시작 (코드블록 \`\`\`markdown 으로 감싸지 말 것)
+5. slug는 주제를 나타내는 짧은 영문 소문자-하이픈 형태로 작성 (예: coupang-item-winner-defense)
+6. date는 반드시 "${today}" 그대로 사용
+7. excerpt는 마크다운 기호(** 등) 없이 순수 텍스트 2줄 이내로 작성
 
-[형식]
 ---
-title: "블로그 제목 (검색자가 클릭하고 싶을 만큼 구체적이고 매력적으로)"
-date: "YYYY-MM-DD"
-excerpt: "목록에 보여질 요약 설명 2~3줄 (마크다운 기호 없이 순수 텍스트)"
+title: "구체적이고 실용적인 칼럼 제목"
+slug: "english-seo-slug"
+date: "${today}"
+excerpt: "독자가 글의 핵심 가치를 바로 알 수 있는 순수 텍스트 요약 설명"
 ---
 
-본문 내용 (최소 2,500자 이상)...
+본문 내용...
 `;
 
-    let success = false;
     let retries = 3;
-    
+
     for (let i = 0; i < retries; i++) {
       try {
         const response = await ai.models.generateContent({
-          model: 'gemini-3.6-flash',
+          model: 'gemini-2.5-flash',
           contents: prompt,
         });
-        
-        // AI가 마크다운 코드블록(```markdown ... ```)으로 감싸서 대답할 경우를 대비해 껍데기 제거
+
+        let text = response.text || '';
+        if (!text.trim()) {
+          throw new Error('AI 응답 본문이 비어 있습니다.');
+        }
+
+        // 마크다운 코드블록(```markdown ... ```)으로 감싸서 응답할 경우 껍데기 제거
         text = text.replace(/^```(markdown)?\r?\n/i, '').replace(/\r?\n```$/i, '').trim();
 
-        // 프론트매터(---) 내부 들여쓰기 및 공백 완벽 정제 (YAMLException 원천 차단)
+        // slug 추출 후 프론트매터에서는 깔끔한 표준 필드(title, date, excerpt)만 유지
+        const slugMatch = text.match(/slug:\s*["']?([a-z0-9-]+)["']?/i);
+        let slug = slugMatch && slugMatch[1] ? slugMatch[1].toLowerCase() : `seller-guide-${Date.now()}`;
+
+        // 프론트매터(---) 내부 들여쓰기 및 공백 정제 (YAMLException 방지)
         text = text.replace(/^---\r?\n([\s\S]*?)\r?\n---/, (match, frontmatter) => {
           const cleanedLines = frontmatter
             .split('\n')
             .map((line) => line.trim())
-            .filter((line) => Boolean(line));
+            .filter((line) => Boolean(line) && !/^slug:/i.test(line));
           return `---\n${cleanedLines.join('\n')}\n---`;
         });
 
-        // AI 작성 명시 문구 하단에 강제 추가
-        text += '\n\n---\n> **📢 안내:** 본 정보성 콘텐츠는 구글 및 국내 생성형 AI 콘텐츠 표기 가이드라인에 따라, 최신 이커머스 트렌드 및 판매자 데이터를 바탕으로 생성형 AI를 활용하여 작성되었습니다.';
-        
-        // 정규식으로 title 추출해서 파일명 생성
-        const titleMatch = text.match(/title:\s*"([^"]+)"/);
-        let filename = `post-${Date.now()}.md`;
-        if (titleMatch && titleMatch[1]) {
-          const slug = titleMatch[1]
-            .replace(/[^a-zA-Z0-9가-힣\s]/g, '')
-            .trim()
-            .replace(/\s+/g, '-');
-          filename = `${slug}-${Date.now()}.md`; // 파일명 중복 방지
+        let filename = `${slug}.md`;
+        if (fs.existsSync(path.join(tipsDir, filename))) {
+          filename = `${slug}-${Date.now().toString().slice(-4)}.md`;
         }
 
-        const filepath = path.join(__dirname, '../src/content/tips', filename);
-        fs.writeFileSync(filepath, text, 'utf8');
-        
+        const filepath = path.join(tipsDir, filename);
+        fs.writeFileSync(filepath, text + '\n', 'utf8');
+
         console.log(`Successfully generated post: ${filename}`);
         successCount++;
-        break; 
+        break;
       } catch (error) {
         console.error(`Attempt ${i + 1} failed:`, error.message);
         if (i < retries - 1) {
-          console.log("Retrying in 5 seconds...");
-          await new Promise(resolve => setTimeout(resolve, 5000));
+          console.log('Retrying in 5 seconds...');
+          await new Promise((resolve) => setTimeout(resolve, 5000));
         }
       }
     }
-    
-    // 다음 글 작성 전 3초 대기 (API Rate Limit 방지)
-    await new Promise(resolve => setTimeout(resolve, 3000));
+
+    await new Promise((resolve) => setTimeout(resolve, 2000));
   }
-  
+
   if (successCount === 0) {
-    console.error("All posts failed to generate.");
+    console.error('All posts failed to generate.');
     process.exit(1);
   } else {
-    console.log(`\nSuccessfully batched ${successCount} posts!`);
+    console.log(`\nSuccessfully generated ${successCount} post(s)!`);
   }
 }
 
