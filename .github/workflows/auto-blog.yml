@@ -2,13 +2,14 @@ name: Auto Blog Poster
 
 on:
   schedule:
-    # 매일 1회 자동 실행 (UTC 00:00 = 한국시간 매일 오전 09:00)
-    - cron: '0 0 * * *'
+    # 정각(:00) 글로벌 API 트래픽 몰림(503)을 피해 한국시간 오전 08:23 자동 실행
+    - cron: '23 23 * * *'
   workflow_dispatch: # 수동 실행 버튼
 
 jobs:
   generate-and-post:
     runs-on: ubuntu-latest
+    timeout-minutes: 6
     permissions:
       contents: write
     steps:
@@ -34,5 +35,5 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git add src/content/tips/
-          # 변경사항이 있을 때만 커밋
-          git diff --staged --quiet || (git commit -m "docs: 🤖 AI 자동 블로그 포스팅" && git push)
+          # 변경사항이 있을 때만 최신 원격 브랜치 동기화 후 푸시
+          git diff --staged --quiet || (git commit -m "docs: add daily seller guide article" && git pull --rebase origin main && git push)
